@@ -1,0 +1,22 @@
+<svg viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace">
+  <rect width="700" height="420" fill="#ffffff"/>
+  <text x="20" y="26" font-size="14" fill="#1b2420" font-weight="700">Nyquist plot: Randles cell response</text>
+  <line x1="60" y1="360" x2="640" y2="360" stroke="#1b2420"/>
+  <line x1="60" y1="360" x2="60" y2="50" stroke="#1b2420"/>
+  <text x="600" y="382" font-size="12" fill="#5b6863">Z&#8242; (&#8486;)</text>
+  <text x="30" y="60" font-size="12" fill="#5b6863">&#8722;Z&#8243; (&#8486;)</text>
+  <text x="65" y="378" font-size="10" fill="#5b6863">Rs</text>
+
+  <!-- semicircle (kinetic region, high freq) -->
+  <path d="M120,360 A150,150 0 0 1 420,360" fill="none" stroke="#2f7a5c" stroke-width="2.2"/>
+  <text x="230" y="190" font-size="10" fill="#2f7a5c">high &#402; &#8594; semicircle: Rct &#8741; Cdl</text>
+  <line x1="150" y1="360" x2="150" y2="345" stroke="#5b6863"/>
+  <text x="130" y="335" font-size="9" fill="#5b6863">&#969;=&#969;max</text>
+
+  <!-- Warburg 45deg line (low freq, diffusion) -->
+  <path d="M420,360 L560,220" fill="none" stroke="#b5652b" stroke-width="2.2"/>
+  <text x="460" y="270" font-size="10" fill="#b5652b" transform="rotate(-45 460 270)">low &#402; &#8594; Warburg, 45&#176;</text>
+
+  <text x="115" y="378" font-size="9" fill="#5b6863">Rs</text>
+  <text x="410" y="378" font-size="9" fill="#5b6863">Rs+Rct</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace">
+  <rect width="1000" height="380" fill="#ffffff"/>
+  <!-- Left panel: E vs t triangular waveform -->
+  <text x="20" y="24" font-size="14" fill="#1b2420" font-weight="700">Excitation: E vs. t</text>
+  <line x1="60" y1="180" x2="60" y2="40" stroke="#1b2420"/>
+  <line x1="60" y1="180" x2="440" y2="180" stroke="#1b2420"/>
+  <text x="20" y="60" font-size="11" fill="#5b6863">E</text>
+  <text x="420" y="200" font-size="11" fill="#5b6863">t</text>
+  <polyline points="60,110 220,50 380,170 440,110" fill="none" stroke="#b5652b" stroke-width="2.2"/>
+  <text x="215" y="42" font-size="10" fill="#5b6863">E&#8321; (vertex 1)</text>
+  <text x="360" y="185" font-size="10" fill="#5b6863">E&#8322; (vertex 2)</text>
+  <text x="65" y="105" font-size="10" fill="#5b6863">E_start</text>
+
+  <!-- Right panel: resulting CV curve I vs E -->
+  <text x="540" y="24" font-size="14" fill="#1b2420" font-weight="700">Response: I vs. E (cyclic voltammogram)</text>
+  <line x1="580" y1="200" x2="580" y2="40" stroke="#1b2420"/>
+  <line x1="580" y1="200" x2="960" y2="200" stroke="#1b2420"/>
+  <text x="545" y="60" font-size="11" fill="#5b6863">I</text>
+  <text x="940" y="220" font-size="11" fill="#5b6863">E</text>
+  <line x1="580" y1="130" x2="960" y2="130" stroke="#d7ddda" stroke-dasharray="3 3"/>
+  <!-- forward (oxidation) sweep with anodic peak -->
+  <path d="M600,150 C660,145 690,120 715,60 C730,40 745,55 760,90 C790,120 850,128 940,126" fill="none" stroke="#2f7a5c" stroke-width="2.2"/>
+  <!-- reverse (reduction) sweep with cathodic peak -->
+  <path d="M940,135 C860,140 800,150 770,175 C755,195 740,180 725,150 C700,120 650,132 600,150" fill="none" stroke="#b5652b" stroke-width="2.2"/>
+  <text x="700" y="52" font-size="10" fill="#2f7a5c">i_pa (anodic peak)</text>
+  <text x="700" y="205" font-size="10" fill="#b5652b">i_pc (cathodic peak)</text>
+  <text x="605" y="165" font-size="10" fill="#5b6863">E_start</text>
+  <text x="900" y="145" font-size="10" fill="#5b6863">E&#8322;</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace">
+  <rect width="700" height="260" fill="#ffffff"/>
+  <text x="20" y="24" font-size="14" fill="#1b2420" font-weight="700">DPV excitation: staircase with superimposed pulses</text>
+  <line x1="50" y1="210" x2="50" y2="40" stroke="#1b2420"/>
+  <line x1="50" y1="210" x2="660" y2="210" stroke="#1b2420"/>
+  <text x="20" y="55" font-size="11" fill="#5b6863">E</text>
+  <text x="640" y="230" font-size="11" fill="#5b6863">t</text>
+  <path d="M60,180 L60,160 L120,160 L120,120 L180,120 L180,140 L240,140 L240,100 L300,100 L300,120
+           L360,120 L360,80 L420,80 L420,100 L480,100 L480,60 L540,60 L540,80 L600,80" fill="none" stroke="#b5652b" stroke-width="2"/>
+  <text x="130" y="150" font-size="9" fill="#5b6863">base E (staircase)</text>
+  <text x="150" y="112" font-size="9" fill="#2f7a5c">pulse (&#916;E)</text>
+  <line x1="120" y1="160" x2="120" y2="120" stroke="#2f7a5c" stroke-width="2"/>
+  <line x1="360" y1="120" x2="360" y2="80" stroke="#2f7a5c" stroke-width="2"/>
+  <text x="365" y="72" font-size="9" fill="#5b6863">I sampled here (end of pulse)</text>
+  <circle cx="360" cy="80" r="3" fill="#2f7a5c"/>
+  <circle cx="300" cy="120" r="3" fill="#b5652b"/>
+  <text x="240" y="132" font-size="9" fill="#5b6863">I sampled here (end of base)</text>
+</svg>

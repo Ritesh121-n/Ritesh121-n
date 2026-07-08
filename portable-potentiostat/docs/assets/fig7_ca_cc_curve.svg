@@ -1,0 +1,18 @@
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace">
+  <rect width="1000" height="300" fill="#ffffff"/>
+  <text x="20" y="24" font-size="14" fill="#1b2420" font-weight="700">CA response: Cottrell current decay (i &#8733; t^-1/2)</text>
+  <line x1="60" y1="240" x2="60" y2="40" stroke="#1b2420"/>
+  <line x1="60" y1="240" x2="440" y2="240" stroke="#1b2420"/>
+  <text x="25" y="55" font-size="11" fill="#5b6863">I</text>
+  <text x="420" y="260" font-size="11" fill="#5b6863">t</text>
+  <path d="M65,60 C90,120 130,175 190,200 C250,218 330,228 435,234" fill="none" stroke="#b5652b" stroke-width="2.2"/>
+
+  <text x="540" y="24" font-size="14" fill="#1b2420" font-weight="700">CC response: charge growth (Q &#8733; t^1/2, Anson plot)</text>
+  <line x1="580" y1="240" x2="580" y2="40" stroke="#1b2420"/>
+  <line x1="580" y1="240" x2="960" y2="240" stroke="#1b2420"/>
+  <text x="545" y="55" font-size="11" fill="#5b6863">Q</text>
+  <text x="940" y="260" font-size="11" fill="#5b6863">t</text>
+  <path d="M585,235 C620,190 670,150 730,120 C790,95 870,70 955,55" fill="none" stroke="#2f7a5c" stroke-width="2.2"/>
+  <text x="700" y="90" font-size="10" fill="#5b6863">intercept &#8776; adsorbed charge</text>
+  <circle cx="585" cy="235" r="3" fill="#2f7a5c"/>
+</svg>

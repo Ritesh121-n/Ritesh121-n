@@ -1,0 +1,48 @@
+<svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace">
+  <rect width="900" height="260" fill="#ffffff"/>
+  <text x="20" y="26" font-size="14" fill="#1b2420" font-weight="700">Randles equivalent circuit (electrode / electrolyte interface)</text>
+
+  <line x1="40" y1="150" x2="110" y2="150" stroke="#1b2420"/>
+  <text x="30" y="130" font-size="11" fill="#5b6863">WE</text>
+  <!-- Rs -->
+  <rect x="110" y="138" width="70" height="24" fill="none" stroke="#1b2420"/>
+  <text x="145" y="154" text-anchor="middle" font-size="12" fill="#1b2420">Rs</text>
+  <text x="145" y="180" text-anchor="middle" font-size="10" fill="#5b6863">solution resistance</text>
+  <line x1="180" y1="150" x2="230" y2="150" stroke="#1b2420"/>
+
+  <!-- Cdl branch (parallel, drawn above) -->
+  <line x1="230" y1="150" x2="230" y2="70" stroke="#1b2420"/>
+  <line x1="230" y1="70" x2="290" y2="70" stroke="#1b2420"/>
+  <line x1="300" y1="60" x2="300" y2="80" stroke="#1b2420" stroke-width="2.4"/>
+  <line x1="308" y1="60" x2="308" y2="80" stroke="#1b2420" stroke-width="2.4"/>
+  <line x1="290" y1="70" x2="300" y2="70" stroke="#1b2420"/>
+  <line x1="308" y1="70" x2="360" y2="70" stroke="#1b2420"/>
+  <text x="305" y="50" text-anchor="middle" font-size="12" fill="#1b2420">Cdl</text>
+  <text x="305" y="96" text-anchor="middle" font-size="10" fill="#5b6863">double-layer capacitance</text>
+  <line x1="360" y1="70" x2="420" y2="70" stroke="#1b2420"/>
+  <line x1="420" y1="70" x2="420" y2="150" stroke="#1b2420"/>
+
+  <!-- Rct + Zw branch (parallel, drawn below/straight) -->
+  <line x1="230" y1="150" x2="290" y2="150" stroke="#1b2420"/>
+  <rect x="290" y="138" width="70" height="24" fill="none" stroke="#1b2420"/>
+  <text x="325" y="154" text-anchor="middle" font-size="12" fill="#1b2420">Rct</text>
+  <text x="325" y="180" text-anchor="middle" font-size="10" fill="#5b6863">charge-transfer resistance</text>
+  <line x1="360" y1="150" x2="400" y2="150" stroke="#1b2420"/>
+  <rect x="400" y="138" width="70" height="24" fill="none" stroke="#1b2420" stroke-dasharray="4 2"/>
+  <text x="435" y="154" text-anchor="middle" font-size="12" fill="#1b2420">Zw</text>
+  <text x="435" y="180" text-anchor="middle" font-size="10" fill="#5b6863">Warburg (diffusion)</text>
+  <line x1="470" y1="150" x2="500" y2="150" stroke="#1b2420"/>
+  <line x1="500" y1="150" x2="500" y2="150" stroke="#1b2420"/>
+  <line x1="500" y1="150" x2="500" y2="150" stroke="#1b2420"/>
+  <line x1="500" y1="150" x2="420" y2="150" stroke="#1b2420" opacity="0"/>
+
+  <line x1="470" y1="150" x2="530" y2="150" stroke="#1b2420"/>
+  <line x1="530" y1="150" x2="530" y2="150" stroke="#1b2420"/>
+
+  <line x1="420" y1="150" x2="530" y2="150" stroke="#1b2420" opacity="0"/>
+  <line x1="530" y1="150" x2="600" y2="150" stroke="#1b2420"/>
+  <text x="610" y="130" font-size="11" fill="#5b6863">RE / bulk</text>
+  <line x1="600" y1="150" x2="660" y2="150" stroke="#1b2420"/>
+
+  <text x="150" y="230" font-size="11" fill="#5b6863">Z(&#969;) = Rs + [ (1/j&#969;Cdl) &#8741; (Rct + Zw) ]</text>
+</svg>

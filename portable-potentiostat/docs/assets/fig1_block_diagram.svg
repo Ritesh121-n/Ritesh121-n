@@ -1,0 +1,43 @@
+<svg viewBox="0 0 1080 380" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace">
+  <rect x="0" y="0" width="1080" height="380" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#5b6863"/>
+    </marker>
+  </defs>
+  <rect x="20" y="150" width="120" height="56" rx="5" fill="none" stroke="#1b2420"/>
+  <text x="80" y="182" text-anchor="middle" font-size="13" fill="#1b2420">USB 5 V IN</text>
+
+  <rect x="200" y="40" width="190" height="100" rx="5" fill="none" stroke="#b5652b" stroke-width="1.5"/>
+  <text x="295" y="80" text-anchor="middle" font-size="14" fill="#b5652b" font-weight="700">ESP32</text>
+  <text x="295" y="98" text-anchor="middle" font-size="12" fill="#5b6863">DAC1 · ADC1 · GPIO</text>
+  <text x="295" y="114" text-anchor="middle" font-size="12" fill="#5b6863">115200 baud USB-serial</text>
+
+  <rect x="200" y="250" width="190" height="90" rx="5" fill="none" stroke="#1b2420"/>
+  <text x="295" y="285" text-anchor="middle" font-size="13" fill="#1b2420">CJMCU-2662</text>
+  <text x="295" y="302" text-anchor="middle" font-size="12" fill="#5b6863">LM2662 inverter</text>
+  <text x="295" y="319" text-anchor="middle" font-size="12" fill="#5b6863">+5 V &#8594; &#8722;5 V</text>
+
+  <rect x="470" y="110" width="230" height="170" rx="5" fill="none" stroke="#2f7a5c" stroke-width="1.5"/>
+  <text x="585" y="145" text-anchor="middle" font-size="14" fill="#2f7a5c" font-weight="700">LM324N</text>
+  <text x="585" y="163" text-anchor="middle" font-size="12" fill="#5b6863">Control amp · RE buffer</text>
+  <text x="585" y="180" text-anchor="middle" font-size="12" fill="#5b6863">Transimpedance amp</text>
+  <text x="585" y="197" text-anchor="middle" font-size="12" fill="#5b6863">ADC buffer</text>
+  <text x="585" y="222" text-anchor="middle" font-size="12" fill="#5b6863">supply: +5 V / &#8722;5 V</text>
+  <text x="585" y="252" text-anchor="middle" font-size="12" fill="#5b6863">S1: POT / GALV select</text>
+
+  <rect x="850" y="130" width="200" height="130" rx="5" fill="none" stroke="#1b2420"/>
+  <text x="950" y="165" text-anchor="middle" font-size="13" fill="#1b2420">Electrochemical cell</text>
+  <text x="950" y="190" text-anchor="middle" font-size="12" fill="#5b6863">WE</text>
+  <text x="950" y="210" text-anchor="middle" font-size="12" fill="#5b6863">RE</text>
+  <text x="950" y="230" text-anchor="middle" font-size="12" fill="#5b6863">CE</text>
+
+  <path d="M140,170 L200,170 L200,90" fill="none" stroke="#1b2420" marker-end="url(#arrow)"/>
+  <path d="M140,178 L160,178 L160,295 L200,295" fill="none" stroke="#1b2420" marker-end="url(#arrow)"/>
+  <path d="M390,90 Q430,90 430,150 Q430,195 470,195" fill="none" stroke="#b5652b" marker-end="url(#arrow)"/>
+  <text x="420" y="130" font-size="12" fill="#5b6863">DAC / ADC / GPIO</text>
+  <path d="M390,295 L430,295 L430,240 L470,240" fill="none" stroke="#1b2420" marker-end="url(#arrow)"/>
+  <text x="432" y="270" font-size="12" fill="#5b6863">&#8722;5 V</text>
+  <path d="M700,195 L850,195" fill="none" stroke="#2f7a5c" marker-end="url(#arrow)"/>
+  <text x="740" y="185" font-size="12" fill="#5b6863">WE / RE / CE leads</text>
+</svg>

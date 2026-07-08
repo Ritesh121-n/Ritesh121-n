@@ -10,6 +10,13 @@ techniques from one analog front end and one firmware file.
 - **Design doc:** [`docs/schematic.html`](docs/schematic.html) — block
   diagram, full analog front-end schematic, pin tables, BOM, calibration
   procedure, and the technique/serial-command reference.
+- **Design manual (Word, ~100 pages):** [`docs/Portable_Potentiostat_Design_Manual.docx`](docs/Portable_Potentiostat_Design_Manual.docx) —
+  full engineering write-up: electrochemistry primer, per-stage circuit
+  derivations, worked numerical examples, PCB/grounding guidelines, testing
+  and validation procedures, troubleshooting, BOM, glossary, and the
+  complete firmware listing as an appendix. Generated from
+  [`docs/tools/generate_manual.py`](docs/tools/generate_manual.py) (python-docx);
+  re-run that script after editing the content to regenerate the .docx.
 - **Firmware:** [`firmware/portable_potentiostat.ino`](firmware/portable_potentiostat.ino) —
   single Arduino sketch, serial-command driven (`HELP` for the menu, `CAL`
   to calibrate).

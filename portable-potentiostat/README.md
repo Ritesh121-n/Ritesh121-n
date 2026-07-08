@@ -1,0 +1,39 @@
+# Portable Potentiostat — ESP32 + LM324N + CJMCU-2662
+
+A single-quad-op-amp potentiostat/galvanostat covering eight electroanalytical
+techniques from one analog front end and one firmware file.
+
+- **Techniques:** CV, LSV, DPV, CA, CP, CC, EIS, Mott–Schottky
+- **Hardware:** ESP32 (control/DAQ) + LM324N (electrode control loop,
+  transimpedance amp) + CJMCU-2662/LM2662 (switched-capacitor inverter,
+  supplies the LM324's −5 V rail so it runs from a true bipolar ±5 V supply)
+- **Design doc:** [`docs/schematic.html`](docs/schematic.html) — block
+  diagram, full analog front-end schematic, pin tables, BOM, calibration
+  procedure, and the technique/serial-command reference.
+- **Firmware:** [`firmware/portable_potentiostat.ino`](firmware/portable_potentiostat.ino) —
+  single Arduino sketch, serial-command driven (`HELP` for the menu, `CAL`
+  to calibrate).
+
+## Quick start
+
+1. Build the analog front end per `docs/schematic.html`.
+2. Flash `firmware/portable_potentiostat.ino` to the ESP32 (Arduino core for
+   ESP32, no external libraries required).
+3. Open a serial terminal at 115200 baud, run `CAL` once to calibrate the
+   board, then run any technique, e.g.:
+   ```
+   CV,-0.5,0.5,-0.5,0.5,0.05,0.005,2
+   ```
+4. Data streams as CSV, one line per point, ending in `#END`.
+
+## Constraints this design honors
+
+- Exactly three active parts: ESP32, LM324N, CJMCU-2662 (LM2662). No
+  external DAC/ADC/analog-switch ICs.
+- Potentiostat↔galvanostat switching (for CP) uses a manual DPDT toggle
+  (S1), not a chip.
+- EIS/Mott–Schottky use a bit-banged software lock-in through the ESP32's
+  native DAC/ADC — reliable to roughly 1 kHz, not lab-grade wideband EIS.
+
+See the "Limitations & upgrade path" section of the design doc for what a
+non-constrained version of this build would add (MCP4725, ADS1115, CD4066).

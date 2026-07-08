@@ -1,0 +1,787 @@
+<title>Potentiostat Control</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef1ef; --text:#1b2420; --text2:#3d4a44;
+    --muted:#5b6863; --accent:#b5652b; --accent-ink:#fff4e9; --series:#b5652b;
+    --good:#2f7a5c; --bad:#b83f33; --border:#d7ddda; --grid:#e6eae8; --axis:#c2cac6;
+    --tooltip-bg:#1b2420; --tooltip-fg:#f4f6f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1519; --surface:#171f24; --surface2:#1c252b; --text:#e7ece9; --text2:#c0c9c4;
+      --muted:#93a19c; --accent:#e0a15c; --accent-ink:#2a1c0c; --series:#c48228;
+      --good:#5fcf9a; --bad:#e3766a; --border:#2a3339; --grid:#212b31; --axis:#38444b;
+      --tooltip-bg:#e7ece9; --tooltip-fg:#10161a;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef1ef; --text:#1b2420; --text2:#3d4a44;
+    --muted:#5b6863; --accent:#b5652b; --accent-ink:#fff4e9; --series:#b5652b;
+    --good:#2f7a5c; --bad:#b83f33; --border:#d7ddda; --grid:#e6eae8; --axis:#c2cac6;
+    --tooltip-bg:#1b2420; --tooltip-fg:#f4f6f5;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1519; --surface:#171f24; --surface2:#1c252b; --text:#e7ece9; --text2:#c0c9c4;
+    --muted:#93a19c; --accent:#e0a15c; --accent-ink:#2a1c0c; --series:#c48228;
+    --good:#5fcf9a; --bad:#e3766a; --border:#2a3339; --grid:#212b31; --axis:#38444b;
+    --tooltip-bg:#e7ece9; --tooltip-fg:#10161a;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:14px; line-height:1.45;
+  }
+  .mono{ font-family:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace; }
+
+  header{
+    position:sticky; top:0; z-index:20; background:var(--surface);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:10px 16px;
+  }
+  header h1{ font-size:15px; font-weight:700; margin:0 12px 0 0; letter-spacing:.01em; }
+  header h1 span{ color:var(--accent); }
+  .btn{
+    appearance:none; border:1px solid var(--border); background:var(--surface2);
+    color:var(--text); border-radius:6px; padding:7px 14px; font-size:13px;
+    font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .btn:hover{ border-color:var(--accent); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .btn.danger{ background:transparent; color:var(--bad); border-color:var(--bad); }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+    padding:4px 10px; border-radius:20px; background:var(--surface2); color:var(--muted);
+    border:1px solid var(--border);
+  }
+  .pill .dot{ width:8px; height:8px; border-radius:50%; background:var(--muted); }
+  .pill.on{ color:var(--good); border-color:var(--good); }
+  .pill.on .dot{ background:var(--good); }
+  .pill.run{ color:var(--accent); border-color:var(--accent); }
+  .pill.run .dot{ background:var(--accent); animation:blink 1s infinite; }
+  @keyframes blink{ 50%{ opacity:.25; } }
+  @media (prefers-reduced-motion: reduce){ .pill.run .dot{ animation:none; } }
+
+  .layout{
+    display:grid; grid-template-columns:300px 1fr; gap:14px;
+    max-width:1200px; margin:0 auto; padding:14px 16px 20px;
+  }
+  @media (max-width:760px){ .layout{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:14px;
+  }
+  .card h2{
+    margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted);
+  }
+
+  .tech-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:14px; }
+  .tech-btn{
+    appearance:none; border:1px solid var(--border); background:transparent; color:var(--text2);
+    border-radius:6px; padding:7px 2px; font-size:12px; font-weight:700; cursor:pointer;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .tech-btn:hover{ border-color:var(--accent); color:var(--text); }
+  .tech-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .tech-btn.sel{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+  .tech-name{ font-size:14px; font-weight:700; margin:0 0 2px; }
+  .tech-mode{ font-size:11px; color:var(--muted); margin:0 0 12px; }
+  .tech-mode b{ color:var(--accent); font-weight:700; }
+
+  .field{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .field label{ flex:1; font-size:12.5px; color:var(--text2); }
+  .field input{
+    width:96px; padding:6px 8px; border:1px solid var(--border); border-radius:5px;
+    background:var(--bg); color:var(--text); font-size:13px; text-align:right;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums;
+  }
+  .field input:focus-visible{ outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+  .field .unit{ width:34px; font-size:11px; color:var(--muted); }
+
+  .cmd-preview{
+    margin:10px 0; padding:8px 10px; background:var(--surface2); border-radius:5px;
+    font-size:11.5px; color:var(--muted); word-break:break-all; border:1px solid var(--border);
+  }
+  .run-row{ display:flex; gap:8px; }
+  .run-row .btn{ flex:1; }
+
+  .chart-head{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .chart-head h2{ margin:0; }
+  .chart-head .spacer{ flex:1; }
+  .chart-head .count{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+  .chart-wrap{ position:relative; }
+  canvas#plot{ display:block; width:100%; height:380px; touch-action:none; }
+  @media (max-width:760px){ canvas#plot{ height:300px; } }
+  .tooltip{
+    position:absolute; pointer-events:none; display:none; z-index:5;
+    background:var(--tooltip-bg); color:var(--tooltip-fg); border-radius:5px;
+    padding:5px 8px; font-size:11.5px; white-space:nowrap;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums;
+  }
+
+  .stats{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .stat{
+    flex:1; min-width:100px; background:var(--surface2); border:1px solid var(--border);
+    border-radius:6px; padding:7px 10px;
+  }
+  .stat .k{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .stat .v{
+    font-size:15px; font-weight:600; margin-top:1px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums;
+  }
+
+  .console{ margin-top:14px; }
+  .console-log{
+    height:150px; overflow-y:auto; background:var(--bg); border:1px solid var(--border);
+    border-radius:6px; padding:8px 10px; font-size:11.5px; line-height:1.5;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .console-log .tx{ color:var(--accent); }
+  .console-log .rx{ color:var(--text2); }
+  .console-log .st{ color:var(--good); }
+  .console-log .er{ color:var(--bad); }
+  .console-row{ display:flex; gap:8px; margin-top:8px; }
+  .console-row input{
+    flex:1; padding:7px 10px; border:1px solid var(--border); border-radius:5px;
+    background:var(--bg); color:var(--text); font-size:13px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .console-row input:focus-visible{ outline:2px solid var(--accent); outline-offset:0; }
+
+  .notice{
+    font-size:12px; color:var(--muted); background:var(--surface2);
+    border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-top:12px;
+  }
+  .notice b{ color:var(--text2); }
+</style>
+
+<header>
+  <h1>Potentiostat <span>Control</span></h1>
+  <button class="btn primary" id="btnConnect">Connect</button>
+  <button class="btn" id="btnDemo">Demo mode</button>
+  <span class="pill" id="connPill"><span class="dot"></span><span id="connLabel">Disconnected</span></span>
+  <span class="pill" id="runPill" style="display:none"><span class="dot"></span><span id="runLabel">Running</span></span>
+</header>
+
+<div class="layout">
+  <div>
+    <div class="card">
+      <h2>Technique</h2>
+      <div class="tech-grid" id="techGrid"></div>
+      <p class="tech-name" id="techName"></p>
+      <p class="tech-mode" id="techMode"></p>
+      <div id="paramForm"></div>
+      <div class="cmd-preview mono" id="cmdPreview"></div>
+      <div class="run-row">
+        <button class="btn primary" id="btnRun" disabled>Run</button>
+        <button class="btn danger" id="btnAbort" disabled>Abort</button>
+      </div>
+      <div class="notice" id="connNotice">
+        <b>Phone (Type-C):</b> plug the ESP32 into the phone with a USB-C OTG cable and
+        open this file in Chrome for Android — the phone powers the instrument.
+        <b>Desktop:</b> any Chrome/Edge over USB. If serial access is unavailable in this
+        viewer, download the file and open it directly in Chrome, or use Demo mode.
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="chart-head">
+        <h2 id="chartTitle">No data</h2>
+        <span class="count" id="ptCount"></span>
+        <span class="spacer"></span>
+        <button class="btn" id="btnExport" disabled>Export CSV</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="plot"></canvas>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card console">
+      <h2>Console</h2>
+      <div class="console-log" id="log" aria-live="polite"></div>
+      <div class="console-row">
+        <input id="consoleInput" placeholder="Raw command (HELP, CAL, x …)" aria-label="Raw serial command">
+        <button class="btn" id="btnSend">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Potentiostat Control — companion app for the ESP32+LM324N+CJMCU-2662
+   portable potentiostat firmware (portable_potentiostat.ino).
+   Serial protocol: 115200 baud, comma-separated commands, CSV streams
+   framed by '#TAG col,col,…' headers and '#END' / '#ABORTED' footers.
+   ===================================================================== */
+
+/* ---------------- technique definitions ---------------- */
+const TECHS = {
+  CV:  { name:"Cyclic Voltammetry", mode:"POT",
+         params:[["Estart","V",-0.2],["Ev1","V",0.4],["Ev2","V",-0.2],["Eend","V",-0.2],
+                 ["Scan rate","V/s",0.05],["Step E","V",0.005],["Cycles","",1]],
+         x:{col:1,label:"E",unit:"V"}, y:{col:2,label:"I",unit:"A"} },
+  LSV: { name:"Linear Sweep Voltammetry", mode:"POT",
+         params:[["Estart","V",-0.2],["Eend","V",0.5],["Scan rate","V/s",0.05],["Step E","V",0.005]],
+         x:{col:1,label:"E",unit:"V"}, y:{col:2,label:"I",unit:"A"} },
+  DPV: { name:"Differential Pulse Voltammetry", mode:"POT",
+         params:[["Estart","V",-0.2],["Eend","V",0.5],["Step E","V",0.005],["Pulse amp","V",0.05],
+                 ["Pulse width","ms",50],["Period","ms",300]],
+         x:{col:0,label:"E",unit:"V"}, y:{col:3,label:"ΔI",unit:"A"} },
+  CA:  { name:"Chronoamperometry", mode:"POT",
+         params:[["Estep","V",0.3],["Duration","s",10],["Interval","ms",50]],
+         x:{col:0,label:"t",unit:"s"}, y:{col:1,label:"I",unit:"A"} },
+  CP:  { name:"Chronopotentiometry", mode:"GALV",
+         params:[["Iset","A",0.0001],["Duration","s",10],["Interval","ms",50]],
+         x:{col:0,label:"t",unit:"s"}, y:{col:1,label:"E",unit:"V"} },
+  CC:  { name:"Chronocoulometry", mode:"POT",
+         params:[["Estep","V",0.3],["Duration","s",10],["Interval","ms",50]],
+         x:{col:0,label:"t",unit:"s"}, y:{col:2,label:"Q",unit:"C"} },
+  EIS: { name:"Impedance Spectroscopy", mode:"POT",
+         params:[["f start","Hz",1000],["f end","Hz",1],["Points","",20],["E dc","V",0.0],["E ac","V",0.01]],
+         x:{col:1,label:"Z′",unit:"Ω"}, y:{col:2,label:"−Z″",unit:"Ω",negate:true}, nyquist:true },
+  MSK: { name:"Mott–Schottky", mode:"POT",
+         params:[["Estart","V",-0.3],["Eend","V",0.3],["Step E","V",0.02],["Freq","Hz",500],["E ac","V",0.01]],
+         x:{col:0,label:"E",unit:"V"}, y:{col:4,label:"1/C²",unit:"F⁻²"} },
+};
+let currentTech = "CV";
+
+/* ---------------- DOM ---------------- */
+const $ = id => document.getElementById(id);
+const techGrid=$("techGrid"), paramForm=$("paramForm"), cmdPreview=$("cmdPreview");
+const logEl=$("log"), tooltip=$("tooltip"), statsEl=$("stats");
+const canvas=$("plot"), ctx=canvas.getContext("2d");
+
+/* ---------------- console log ---------------- */
+function log(cls, text){
+  const div=document.createElement("div");
+  div.className=cls; div.textContent=text;
+  logEl.appendChild(div);
+  while(logEl.childElementCount>400) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop=logEl.scrollHeight;
+}
+
+/* ---------------- serial backends ---------------- */
+let backend=null;           // {write(str), close(), kind}
+let rxBuf="";
+
+function onSerialChunk(text){
+  rxBuf+=text;
+  let i;
+  while((i=rxBuf.indexOf("\n"))>=0){
+    const line=rxBuf.slice(0,i).replace(/\r$/,"");
+    rxBuf=rxBuf.slice(i+1);
+    if(line.length) handleLine(line);
+  }
+}
+
+async function sendLine(s){
+  if(!backend){ log("er","Not connected."); return; }
+  log("tx","> "+s);
+  await backend.write(s+"\n");
+}
+
+/* --- Web Serial (desktop Chrome/Edge) --- */
+async function connectWebSerial(){
+  const port=await navigator.serial.requestPort();
+  await port.open({baudRate:115200});
+  try{ await port.setSignals({dataTerminalReady:false, requestToSend:false}); }catch(e){}
+  const dec=new TextDecoder();
+  const reader=port.readable.getReader();
+  (async()=>{
+    try{
+      for(;;){
+        const {value,done}=await reader.read();
+        if(done) break;
+        onSerialChunk(dec.decode(value,{stream:true}));
+      }
+    }catch(e){ log("er","Read error: "+e.message); }
+    finally{ reader.releaseLock(); }
+  })();
+  const writer=port.writable.getWriter();
+  const enc=new TextEncoder();
+  return {
+    kind:"Web Serial",
+    write:async s=>{ await writer.write(enc.encode(s)); },
+    close:async()=>{ try{await reader.cancel();}catch(e){} try{writer.releaseLock();}catch(e){} try{await port.close();}catch(e){} },
+  };
+}
+
+/* --- WebUSB (Android Chrome over the Type-C port) --- */
+const cOut=(d,req,val,idx,data)=>d.controlTransferOut(
+  {requestType:"vendor",recipient:"device",request:req,value:val,index:idx}, data);
+
+async function initCP210x(d,iface){
+  const t={requestType:"vendor",recipient:"interface"};
+  await d.controlTransferOut({...t,request:0x00,value:0x0001,index:iface});          // IFC_ENABLE
+  const baud=new DataView(new ArrayBuffer(4)); baud.setUint32(0,115200,true);
+  await d.controlTransferOut({...t,request:0x1E,value:0,index:iface},baud.buffer);   // SET_BAUDRATE
+  await d.controlTransferOut({...t,request:0x03,value:0x0800,index:iface});          // LINE_CTL 8N1
+  await d.controlTransferOut({...t,request:0x07,value:0x0300,index:iface});          // MHS: DTR/RTS deasserted
+}
+async function initCH34x(d){
+  try{ await d.controlTransferIn({requestType:"vendor",recipient:"device",request:0x5F,value:0,index:0},2); }catch(e){}
+  await cOut(d,0xA1,0x0000,0x0000);       // serial init
+  await cOut(d,0x9A,0x1312,0xCC83);       // baud 115200 (prescaler/divisor)
+  await cOut(d,0x9A,0x0F2C,0x0008);
+  await cOut(d,0x9A,0x2518,0x00C3);       // LCR: enable RX/TX, 8N1
+  await cOut(d,0xA1,0x501F,0xD90A);
+  await cOut(d,0xA4,0x00FF,0x0000);       // handshake: DTR/RTS deasserted (inverted)
+}
+async function initCDC(d,ctrlIface){
+  const t={requestType:"class",recipient:"interface",index:ctrlIface};
+  const lc=new DataView(new ArrayBuffer(7));
+  lc.setUint32(0,115200,true); lc.setUint8(4,0); lc.setUint8(5,0); lc.setUint8(6,8);
+  await d.controlTransferOut({...t,request:0x20,value:0},lc.buffer);                 // SET_LINE_CODING
+  await d.controlTransferOut({...t,request:0x22,value:0x0000});                      // DTR/RTS deasserted
+}
+
+async function connectWebUsb(){
+  const device=await navigator.usb.requestDevice({filters:[
+    {vendorId:0x10C4},          // CP210x (most ESP32 DevKitC boards)
+    {vendorId:0x1A86},          // CH340/CH341
+    {classCode:2},              // CDC-ACM (ESP32-S2/S3 native USB)
+    {vendorId:0x303A},          // Espressif native USB
+  ]});
+  await device.open();
+  if(device.configuration===null) await device.selectConfiguration(1);
+
+  // find a claimable interface with bulk in+out endpoints
+  let dataIface=null, epIn=null, epOut=null, ctrlIface=null;
+  for(const iface of device.configuration.interfaces){
+    const alt=iface.alternates[0];
+    if(alt.interfaceClass===2) ctrlIface=iface.interfaceNumber;
+    const bIn =alt.endpoints.find(e=>e.type==="bulk"&&e.direction==="in");
+    const bOut=alt.endpoints.find(e=>e.type==="bulk"&&e.direction==="out");
+    if(bIn&&bOut){ dataIface=iface.interfaceNumber; epIn=bIn.endpointNumber; epOut=bOut.endpointNumber; }
+  }
+  if(dataIface===null) throw new Error("No bulk data interface found on this USB device.");
+  if(ctrlIface!==null && ctrlIface!==dataIface){
+    try{ await device.claimInterface(ctrlIface); }catch(e){}
+  }
+  await device.claimInterface(dataIface);
+
+  if(device.vendorId===0x10C4)      await initCP210x(device,dataIface);
+  else if(device.vendorId===0x1A86) await initCH34x(device);
+  else                              await initCDC(device, ctrlIface??dataIface);
+
+  let alive=true;
+  const dec=new TextDecoder();
+  (async()=>{
+    while(alive){
+      try{
+        const r=await device.transferIn(epIn,4096);
+        if(r.data&&r.data.byteLength){
+          let bytes=new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength);
+          // CH34x/CP210x deliver raw data; FTDI-style status headers not handled (FTDI unsupported)
+          onSerialChunk(dec.decode(bytes,{stream:true}));
+        }
+      }catch(e){ if(alive) log("er","USB read error: "+e.message); break; }
+    }
+  })();
+  const enc=new TextEncoder();
+  return {
+    kind:"WebUSB ("+(device.productName||"USB serial")+")",
+    write:async s=>{ await device.transferOut(epOut,enc.encode(s)); },
+    close:async()=>{ alive=false; try{await device.close();}catch(e){} },
+  };
+}
+
+/* --- Demo backend: simulates the firmware locally --- */
+function makeDemoBackend(){
+  let timer=null;
+  function stream(lines,interval){
+    let i=0;
+    timer=setInterval(()=>{
+      if(i>=lines.length){ clearInterval(timer); timer=null; return; }
+      onSerialChunk(lines[i++]+"\n");
+    },interval);
+  }
+  function abort(){
+    if(timer){ clearInterval(timer); timer=null; onSerialChunk("#ABORTED\n"); }
+  }
+  const rnd=(s=1)=>(Math.random()-0.5)*s;
+  function gen(cmd){
+    const p=cmd.split(","); const tag=p[0].toUpperCase();
+    const a=p.slice(1).map(Number); const L=[];
+    const cvI=(E,dir)=>{                                     // reversible-couple shape
+      const Ep=0.15+0.029*dir, u=(E-Ep)/0.06*dir;
+      const g=u<0?Math.exp(u*2.2):Math.pow(1+0.9*u,-0.5);
+      return dir*(1.2e-6*g+2e-7)+rnd(6e-8);
+    };
+    if(tag==="CV"){
+      const [Es,E1,E2,Ee,rate,st,cyc]=a; L.push("#CV t_s,E_V,I_A");
+      let t=0; const dt=st/rate;
+      for(let c=0;c<Math.max(1,cyc|0);c++){
+        for(const [f,to] of [[Es,E1],[E1,E2],[E2,Ee]]){
+          const d=to>=f?1:-1;
+          for(let E=f; d>0?E<=to:E>=to; E+=d*st){ t+=dt; L.push(`${t.toFixed(3)},${E.toFixed(4)},${cvI(E,d).toExponential(4)}`); }
+        }
+      }
+    } else if(tag==="LSV"){
+      const [Es,Ee,rate,st]=a; L.push("#LSV t_s,E_V,I_A");
+      const d=Ee>=Es?1:-1; let t=0; const dt=st/rate;
+      for(let E=Es; d>0?E<=Ee:E>=Ee; E+=d*st){ t+=dt; L.push(`${t.toFixed(3)},${E.toFixed(4)},${cvI(E,d).toExponential(4)}`); }
+    } else if(tag==="DPV"){
+      const [Es,Ee,st,amp]=a; L.push("#DPV E_V,Ibase_A,Ipulse_A,dI_A");
+      const d=Ee>=Es?1:-1;
+      for(let E=Es; d>0?E<=Ee:E>=Ee; E+=d*st){
+        const pk=8e-7*Math.exp(-Math.pow((E-0.15)/0.05,2))*(amp/0.05);
+        const Ib=1.5e-7+rnd(2e-8), Ip=Ib+pk+rnd(2e-8);
+        L.push(`${E.toFixed(4)},${Ib.toExponential(4)},${Ip.toExponential(4)},${(Ip-Ib).toExponential(4)}`);
+      }
+    } else if(tag==="CA"||tag==="CC"){
+      const [,dur,iv]=a; const n=Math.max(2,Math.floor(dur*1000/iv));
+      L.push(tag==="CA"?"#CA t_s,I_A":"#CC t_s,I_A,Q_C");
+      let Q=0,tp=0;
+      for(let k=1;k<=n;k++){
+        const t=k*iv/1000, I=6e-6/Math.sqrt(t+0.02)+rnd(8e-8);
+        Q+=I*(t-tp); tp=t;
+        L.push(tag==="CA"?`${t.toFixed(3)},${I.toExponential(4)}`
+                         :`${t.toFixed(3)},${I.toExponential(4)},${Q.toExponential(4)}`);
+      }
+    } else if(tag==="CP"){
+      const [Iset,dur,iv]=a; const n=Math.max(2,Math.floor(dur*1000/iv));
+      L.push("#CP t_s,E_V"); const tau=dur*0.75;
+      for(let k=1;k<=n;k++){
+        const t=k*iv/1000;
+        const E=0.10+0.03*Math.log10(1+t)+(t<tau?0.05*t/tau:0.05+0.5*Math.min(1,(t-tau)/(dur-tau+1e-9)))+rnd(0.004);
+        L.push(`${t.toFixed(3)},${(Math.sign(Iset)*E).toFixed(4)}`);
+      }
+    } else if(tag==="EIS"){
+      const [f1,f2,np,,]=a; L.push("#EIS freq_Hz,Zreal_ohm,Zimag_ohm,Zmag_ohm,Zphase_deg");
+      const Rs=120,Rct=8000,C=1e-7,sg=250;
+      for(let k=0;k<np;k++){
+        const f=Math.pow(10,Math.log10(f1)+(np>1?k/(np-1):0)*(Math.log10(f2)-Math.log10(f1)));
+        const w=2*Math.PI*f, den=1+Math.pow(w*Rct*C,2);
+        let Zr=Rs+Rct/den+sg/Math.sqrt(w), Zi=-(w*Rct*Rct*C)/den-sg/Math.sqrt(w);
+        Zr*=1+rnd(0.02); Zi*=1+rnd(0.02);
+        const m=Math.hypot(Zr,Zi), ph=Math.atan2(Zi,Zr)*180/Math.PI;
+        L.push(`${f.toFixed(3)},${Zr.toFixed(2)},${Zi.toFixed(2)},${m.toFixed(2)},${ph.toFixed(2)}`);
+      }
+    } else if(tag==="MSK"){
+      const [Es,Ee,st,f]=a; L.push("#MSK E_V,Zreal_ohm,Zimag_ohm,C_F,inv_C2");
+      const d=Ee>=Es?1:-1, Efb=-0.12;
+      for(let E=Es; d>0?E<=Ee:E>=Ee; E+=d*st){
+        const inv=Math.max(1e12,(E-Efb)*8e14)*(1+rnd(0.04));
+        const C=1/Math.sqrt(inv), Zi=-1/(2*Math.PI*f*C);
+        L.push(`${E.toFixed(4)},150.00,${Zi.toFixed(2)},${C.toExponential(4)},${inv.toExponential(4)}`);
+      }
+    } else if(tag==="HELP"||tag==="?"){
+      L.push("(demo) commands: CV LSV DPV CA CP CC EIS MSK — parameters as in the firmware HELP menu");
+    } else if(tag==="CAL"){
+      L.push("(demo) CAL wizard requires real hardware.");
+    } else { L.push("Unrecognized command or wrong arg count. Type HELP."); }
+    if(["CV","LSV","DPV","CA","CP","CC","EIS","MSK"].includes(tag)) L.push("#END");
+    return L;
+  }
+  return {
+    kind:"Demo (simulated firmware)",
+    write:async s=>{
+      const cmd=s.trim();
+      if(cmd.toLowerCase()==="x"){ abort(); return; }
+      if(timer){ log("er","(demo) busy — send x to abort first"); return; }
+      const lines=gen(cmd);
+      const tag=cmd.split(",")[0].toUpperCase();
+      stream(lines, tag==="EIS"?140:(tag==="MSK"?90:22));
+    },
+    close:async()=>{ abort(); },
+  };
+}
+
+/* ---------------- connection UI ---------------- */
+function setConnUI(){
+  const pill=$("connPill"), lab=$("connLabel"), btn=$("btnConnect");
+  if(backend){
+    pill.classList.add("on"); lab.textContent=backend.kind;
+    btn.textContent="Disconnect"; $("btnRun").disabled=false;
+  }else{
+    pill.classList.remove("on"); lab.textContent="Disconnected";
+    btn.textContent="Connect"; $("btnRun").disabled=true; $("btnAbort").disabled=true;
+  }
+}
+$("btnConnect").addEventListener("click",async()=>{
+  if(backend){ await backend.close(); backend=null; setConnUI(); log("st","Disconnected."); return; }
+  try{
+    if(navigator.serial)      backend=await connectWebSerial();
+    else if(navigator.usb)    backend=await connectWebUsb();
+    else throw new Error("Neither Web Serial nor WebUSB is available in this browser context. Open this file directly in Chrome, or use Demo mode.");
+    log("st","Connected via "+backend.kind+" @115200. Send HELP to list commands.");
+    setConnUI();
+  }catch(e){ log("er","Connect failed: "+e.message); }
+});
+$("btnDemo").addEventListener("click",async()=>{
+  if(backend) await backend.close();
+  backend=makeDemoBackend(); setConnUI();
+  log("st","Demo mode: firmware simulated locally. Run any technique.");
+});
+
+/* ---------------- run state machine ---------------- */
+let run=null;   // {tag, cols[], rows[][], done}
+let redrawQueued=false;
+
+function handleLine(line){
+  if(line.startsWith("#")){
+    const bodyTxt=line.slice(1);
+    if(bodyTxt==="END"||bodyTxt==="ABORTED"){
+      log(bodyTxt==="END"?"st":"er","#"+bodyTxt);
+      if(run){ run.done=true; }
+      setRunUI(false); queueRedraw(); return;
+    }
+    const m=bodyTxt.match(/^([A-Z]+)\s+(.+)$/);
+    if(m && TECHS[m[1]]){
+      run={ tag:m[1], cols:m[2].split(","), rows:[], done:false };
+      log("st",line); setRunUI(true);
+      $("btnExport").disabled=false; queueRedraw(); return;
+    }
+    log("rx",line); return;
+  }
+  if(run && !run.done && /^[-0-9.eE+, ]+$/.test(line)){
+    const vals=line.split(",").map(Number);
+    if(vals.every(v=>Number.isFinite(v))){ run.rows.push(vals); queueRedraw(); return; }
+  }
+  log("rx",line);
+}
+function setRunUI(running){
+  $("runPill").style.display=running?"":"none";
+  $("btnAbort").disabled=!running;
+  $("btnRun").disabled=running||!backend;
+}
+
+/* ---------------- technique form ---------------- */
+function buildTechButtons(){
+  for(const tag of Object.keys(TECHS)){
+    const b=document.createElement("button");
+    b.className="tech-btn"; b.textContent=tag; b.dataset.tag=tag;
+    b.addEventListener("click",()=>selectTech(tag));
+    techGrid.appendChild(b);
+  }
+}
+function selectTech(tag){
+  currentTech=tag;
+  techGrid.querySelectorAll(".tech-btn").forEach(b=>b.classList.toggle("sel",b.dataset.tag===tag));
+  const t=TECHS[tag];
+  $("techName").textContent=t.name;
+  $("techMode").innerHTML=t.mode==="GALV"
+    ? 'Requires S1 in <b>GALVANOSTAT</b> position'
+    : 'Requires S1 in <b>POTENTIOSTAT</b> position';
+  paramForm.innerHTML="";
+  t.params.forEach((p,i)=>{
+    const row=document.createElement("div"); row.className="field";
+    const lab=document.createElement("label"); lab.textContent=p[0]; lab.htmlFor="p"+i;
+    const inp=document.createElement("input"); inp.id="p"+i; inp.type="text"; inp.value=p[2];
+    inp.setAttribute("inputmode","decimal");
+    inp.addEventListener("input",updatePreview);
+    const un=document.createElement("span"); un.className="unit mono"; un.textContent=p[1];
+    row.append(lab,inp,un); paramForm.appendChild(row);
+  });
+  updatePreview();
+}
+function buildCommand(){
+  const vals=[...paramForm.querySelectorAll("input")].map(i=>i.value.trim());
+  return currentTech+","+vals.join(",");
+}
+function updatePreview(){ cmdPreview.textContent=buildCommand(); }
+
+$("btnRun").addEventListener("click",()=>sendLine(buildCommand()));
+$("btnAbort").addEventListener("click",()=>sendLine("x"));
+$("btnSend").addEventListener("click",()=>{
+  const v=$("consoleInput").value.trim();
+  if(v){ sendLine(v); $("consoleInput").value=""; }
+});
+$("consoleInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btnSend").click(); });
+
+/* ---------------- CSV export ---------------- */
+$("btnExport").addEventListener("click",()=>{
+  if(!run) return;
+  const csv=run.cols.join(",")+"\n"+run.rows.map(r=>r.join(",")).join("\n")+"\n";
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  const ts=new Date().toISOString().replace(/[:T]/g,"-").slice(0,19);
+  a.download=`${run.tag}_${ts}.csv`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* ---------------- plotting ---------------- */
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SI=[[1e-12,1e-15,"f"],[1e-9,1e-12,"p"],[1e-6,1e-9,"n"],[1e-3,1e-6,"µ"],[1,1e-3,"m"],[1e3,1,""],[1e6,1e3,"k"],[1e9,1e6,"M"],[1e12,1e9,"G"]];
+function siScale(maxAbs){
+  if(!(maxAbs>0)) return {f:1,p:""};
+  for(const [lim,f,p] of SI) if(maxAbs<lim) return {f,p};
+  return {f:1e9,p:"G"};
+}
+function niceTicks(lo,hi,n){
+  if(!(hi>lo)){ hi=lo+1; lo-=1; }
+  const span=hi-lo, raw=span/Math.max(2,n);
+  const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  let step=mag; for(const m of [1,2,5,10]){ if(raw<=m*mag){ step=m*mag; break; } }
+  const t=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+step*1e-9; v+=step) t.push(v);
+  return t;
+}
+function fmt(v){
+  const a=Math.abs(v);
+  if(a!==0&&(a>=1e4||a<1e-3)) return v.toExponential(2);
+  return (Math.round(v*1e6)/1e6).toString();
+}
+
+let plotGeom=null;   // {x0,y0,w,h, xlo,xhi,ylo,yhi, xs,ys, pts}
+function queueRedraw(){
+  if(redrawQueued) return;
+  redrawQueued=true;
+  requestAnimationFrame(()=>{ redrawQueued=false; draw(); });
+}
+
+function draw(){
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.clientWidth, H=canvas.clientHeight;
+  if(canvas.width!==W*dpr||canvas.height!==H*dpr){ canvas.width=W*dpr; canvas.height=H*dpr; }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.font='11px ui-monospace,Menlo,Consolas,monospace';
+
+  if(!run||!run.rows.length){
+    ctx.fillStyle=css("--muted"); ctx.textAlign="center";
+    ctx.fillText(run?"Waiting for data…":"Connect (or Demo mode) and run a technique.",W/2,H/2);
+    $("chartTitle").textContent=run?TECHS[run.tag].name:"No data";
+    $("ptCount").textContent=""; statsEl.innerHTML=""; plotGeom=null; return;
+  }
+  const t=TECHS[run.tag];
+  $("chartTitle").textContent=t.name+(run.done?"":" — live");
+  $("ptCount").textContent=run.rows.length+" pts";
+
+  const sgn=t.y.negate?-1:1;
+  const pts=run.rows.map(r=>[r[t.x.col], sgn*r[t.y.col]]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  if(!pts.length) return;
+
+  let xlo=Math.min(...pts.map(p=>p[0])), xhi=Math.max(...pts.map(p=>p[0]));
+  let ylo=Math.min(...pts.map(p=>p[1])), yhi=Math.max(...pts.map(p=>p[1]));
+  const padX=(xhi-xlo||1)*0.05, padY=(yhi-ylo||1)*0.08;
+  xlo-=padX; xhi+=padX; ylo-=padY; yhi+=padY;
+
+  const M={l:64,r:16,t:10,b:40};
+  let w=W-M.l-M.r, h=H-M.t-M.b;
+  if(t.nyquist){                                   // equal units-per-pixel
+    const ux=(xhi-xlo)/w, uy=(yhi-ylo)/h, u=Math.max(ux,uy);
+    const cx=(xlo+xhi)/2, cy=(ylo+yhi)/2;
+    xlo=cx-u*w/2; xhi=cx+u*w/2; ylo=cy-u*h/2; yhi=cy+u*h/2;
+  }
+  const sx=siScale(Math.max(Math.abs(xlo),Math.abs(xhi)));
+  const sy=siScale(Math.max(Math.abs(ylo),Math.abs(yhi)));
+  const X=v=>M.l+(v-xlo)/(xhi-xlo)*w, Y=v=>M.t+h-(v-ylo)/(yhi-ylo)*h;
+
+  // grid + ticks
+  const xt=niceTicks(xlo,xhi,6), yt=niceTicks(ylo,yhi,5);
+  ctx.strokeStyle=css("--grid"); ctx.lineWidth=1;
+  ctx.beginPath();
+  for(const v of xt){ ctx.moveTo(X(v),M.t); ctx.lineTo(X(v),M.t+h); }
+  for(const v of yt){ ctx.moveTo(M.l,Y(v)); ctx.lineTo(M.l+w,Y(v)); }
+  ctx.stroke();
+  ctx.strokeStyle=css("--axis");
+  ctx.beginPath(); ctx.moveTo(M.l,M.t); ctx.lineTo(M.l,M.t+h); ctx.lineTo(M.l+w,M.t+h); ctx.stroke();
+
+  ctx.fillStyle=css("--muted");
+  ctx.textAlign="center"; ctx.textBaseline="top";
+  for(const v of xt) ctx.fillText(fmt(v/sx.f),X(v),M.t+h+5);
+  ctx.textAlign="right"; ctx.textBaseline="middle";
+  for(const v of yt) ctx.fillText(fmt(v/sy.f),M.l-7,Y(v));
+
+  // axis titles
+  ctx.fillStyle=css("--text2");
+  ctx.font='12px system-ui,-apple-system,"Segoe UI",sans-serif';
+  ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+  ctx.fillText(`${t.x.label} (${sx.p}${t.x.unit})`, M.l+w/2, H-6);
+  ctx.save(); ctx.translate(13,M.t+h/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText(`${t.y.label} (${sy.p}${t.y.unit})`,0,0); ctx.restore();
+
+  // series: 2px line + live endpoint dot
+  const seriesColor=css("--series");
+  ctx.strokeStyle=seriesColor; ctx.lineWidth=2; ctx.lineJoin="round";
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ const px=X(p[0]),py=Y(p[1]); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+  ctx.stroke();
+  if(pts.length<=80){
+    ctx.fillStyle=seriesColor;
+    for(const p of pts){ ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),2.4,0,7); ctx.fill(); }
+  }
+  const last=pts[pts.length-1];
+  ctx.fillStyle=seriesColor;
+  ctx.beginPath(); ctx.arc(X(last[0]),Y(last[1]),4,0,7); ctx.fill();
+  ctx.strokeStyle=css("--surface"); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(X(last[0]),Y(last[1]),4,0,7); ctx.stroke();
+
+  plotGeom={M,w,h,xlo,xhi,ylo,yhi,X,Y,pts,sx,sy,t};
+  drawStats(t,run,sx,sy,last);
+}
+
+function drawStats(t,run,sx,sy,last){
+  const lastRow=run.rows[run.rows.length-1];
+  const tiles=[
+    [t.x.label, fmt(last[0]/sx.f)+" "+sx.p+t.x.unit],
+    [t.y.label, fmt(last[1]/sy.f)+" "+sy.p+t.y.unit],
+    ["Points", String(run.rows.length)],
+    ["Status", run.done?"Complete":"Running"],
+  ];
+  if(run.tag==="EIS"&&lastRow) tiles.splice(2,0,["f", fmt(lastRow[0])+" Hz"]);
+  statsEl.innerHTML=tiles.map(([k,v])=>
+    `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+
+/* crosshair tooltip: nearest point in screen space */
+canvas.addEventListener("pointermove",e=>{
+  if(!plotGeom){ tooltip.style.display="none"; return; }
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  const {X,Y,pts,sx,sy,t}=plotGeom;
+  let best=-1,bd=26*26;
+  for(let i=0;i<pts.length;i++){
+    const dx=X(pts[i][0])-mx, dy=Y(pts[i][1])-my, d=dx*dx+dy*dy;
+    if(d<bd){ bd=d; best=i; }
+  }
+  if(best<0){ tooltip.style.display="none"; queueRedraw(); return; }
+  const p=pts[best];
+  tooltip.textContent=`${t.x.label}=${fmt(p[0]/sx.f)} ${sx.p}${t.x.unit}   ${t.y.label}=${fmt(p[1]/sy.f)} ${sy.p}${t.y.unit}`;
+  tooltip.style.display="block";
+  const tw=tooltip.offsetWidth;
+  tooltip.style.left=Math.min(Math.max(4,X(p[0])-tw/2), canvas.clientWidth-tw-4)+"px";
+  tooltip.style.top=Math.max(2,Y(p[1])-34)+"px";
+  queueRedraw();
+  requestAnimationFrame(()=>{                    // ring the hovered point after redraw
+    if(!plotGeom) return;
+    ctx.save();
+    ctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+    ctx.strokeStyle=css("--text"); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),6,0,7); ctx.stroke();
+    ctx.restore();
+  });
+});
+canvas.addEventListener("pointerleave",()=>{ tooltip.style.display="none"; queueRedraw(); });
+
+/* redraw on resize / theme change */
+new ResizeObserver(()=>queueRedraw()).observe(canvas);
+try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>queueRedraw()); }catch(e){}
+new MutationObserver(()=>queueRedraw()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+/* ---------------- init ---------------- */
+buildTechButtons();
+selectTech("CV");
+setConnUI();
+queueRedraw();
+log("st","Potentiostat Control ready. Connect over USB, or try Demo mode.");
+if(!navigator.serial&&!navigator.usb){
+  log("er","Serial/USB APIs unavailable in this context — hardware connection requires opening this file directly in Chrome or Edge. Demo mode works everywhere.");
+}
+</script>

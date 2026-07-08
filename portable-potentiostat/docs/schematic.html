@@ -117,6 +117,7 @@
   <a href="#power">Power stage</a>
   <a href="#afe">Analog front end</a>
   <a href="#pinout">Pin tables</a>
+  <a href="#mobile">Mobile / Type-C</a>
   <a href="#bom">Bill of materials</a>
   <a href="#calibration">Calibration</a>
   <a href="#techniques">Technique reference</a>
@@ -424,6 +425,148 @@
   </div>
 </section>
 
+<section id="mobile">
+  <h2>Mobile connection — USB Type-C</h2>
+  <p>The instrument runs from a phone's Type-C port: the phone acts as USB host, supplies
+  the +5&nbsp;V VBUS rail (≈150–300&nbsp;mA, within USB-OTG limits), and carries the same
+  115200-baud serial link the desktop uses. No firmware change is required — the companion
+  app (<code>app/potentiostat_app.html</code>, open in Chrome for Android) talks WebUSB
+  directly to the board's CP210x/CH340 bridge or native-CDC port.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 1180 580" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,monospace">
+      <defs>
+        <marker id="ar9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="var(--text)"/>
+        </marker>
+        <marker id="ar9A" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+
+      <rect x="40" y="70" width="160" height="400" rx="18" fill="none" stroke="var(--text)" stroke-width="1.6"/>
+      <rect x="54" y="104" width="132" height="340" rx="4" fill="var(--surface2)" stroke="var(--border)"/>
+      <text x="120" y="128" text-anchor="middle" font-size="10" class="svg-label" font-weight="700">Potentiostat Control</text>
+      <text x="120" y="142" text-anchor="middle" font-size="8" class="svg-label muted">Chrome for Android · WebUSB</text>
+      <line x1="72" y1="330" x2="176" y2="330" stroke="var(--axis,var(--border))"/>
+      <line x1="72" y1="330" x2="72" y2="180" stroke="var(--axis,var(--border))"/>
+      <path d="M76,300 C100,296 112,290 122,250 C128,222 132,206 138,214 C146,226 152,262 172,268
+               M172,286 C150,290 140,300 132,316 C126,326 120,318 114,300 C104,280 90,300 76,302"
+            fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="72" y="356" width="52" height="22" rx="4" fill="var(--accent)"/>
+      <text x="98" y="371" text-anchor="middle" font-size="10" fill="var(--accent-ink)" font-weight="700">Run</text>
+      <rect x="132" y="356" width="52" height="22" rx="4" fill="none" stroke="var(--border)"/>
+      <text x="158" y="371" text-anchor="middle" font-size="10" class="svg-label muted">Abort</text>
+      <rect x="100" y="462" width="40" height="9" rx="4.5" fill="none" stroke="var(--text)" stroke-width="1.4"/>
+      <text x="120" y="490" text-anchor="middle" font-size="10" class="svg-label muted">USB Type-C port</text>
+      <text x="120" y="503" text-anchor="middle" font-size="10" class="svg-label muted">(phone = USB host)</text>
+
+      <path d="M120,471 L120,535 L340,535 L340,285 L413,285" fill="none" stroke="var(--text)" stroke-width="2"/>
+      <text x="230" y="556" text-anchor="middle" font-size="11" class="svg-label muted">USB-C OTG cable — phone supplies VBUS 5 V and hosts the data link</text>
+      <rect x="413" y="271" width="34" height="28" rx="4" fill="var(--surface2)" stroke="var(--text)"/>
+
+      <rect x="455" y="60" width="695" height="460" rx="8" fill="none" stroke="var(--muted)" stroke-dasharray="6 4"/>
+      <text x="470" y="84" font-size="12" class="svg-label muted" font-weight="700">PORTABLE POTENTIOSTAT (enclosure)</text>
+
+      <rect x="470" y="150" width="120" height="260" rx="5" fill="none" stroke="var(--text)" stroke-width="1.4"/>
+      <text x="530" y="170" text-anchor="middle" font-size="11" class="svg-label" font-weight="700">USB-C</text>
+      <text x="530" y="183" text-anchor="middle" font-size="10" class="svg-label muted">receptacle J1</text>
+      <text x="578" y="194" text-anchor="end" font-size="11" class="svg-label">VBUS</text>
+      <text x="578" y="239" text-anchor="end" font-size="11" class="svg-label">D+</text>
+      <text x="578" y="264" text-anchor="end" font-size="11" class="svg-label">D−</text>
+      <text x="578" y="304" text-anchor="end" font-size="11" class="svg-label">GND</text>
+      <text x="578" y="349" text-anchor="end" font-size="11" class="svg-label">CC1</text>
+      <text x="578" y="389" text-anchor="end" font-size="11" class="svg-label">CC2</text>
+
+      <line x1="590" y1="300" x2="640" y2="300" stroke="var(--text)"/>
+      <line x1="640" y1="300" x2="640" y2="312" stroke="var(--text)"/>
+      <line x1="630" y1="312" x2="650" y2="312" stroke="var(--text)" stroke-width="1.6"/>
+      <line x1="634" y1="317" x2="646" y2="317" stroke="var(--text)"/>
+      <line x1="638" y1="322" x2="642" y2="322" stroke="var(--text)"/>
+
+      <line x1="590" y1="345" x2="613" y2="345" stroke="var(--text)"/>
+      <rect x="613" y="335" width="50" height="20" fill="none" stroke="var(--text)"/>
+      <text x="638" y="349" text-anchor="middle" font-size="10" class="svg-label">5.1k</text>
+      <line x1="663" y1="345" x2="690" y2="345" stroke="var(--text)"/>
+      <line x1="590" y1="385" x2="613" y2="385" stroke="var(--text)"/>
+      <rect x="613" y="375" width="50" height="20" fill="none" stroke="var(--text)"/>
+      <text x="638" y="389" text-anchor="middle" font-size="10" class="svg-label">5.1k</text>
+      <line x1="663" y1="385" x2="690" y2="385" stroke="var(--text)"/>
+      <line x1="690" y1="345" x2="690" y2="430" stroke="var(--text)"/>
+      <line x1="680" y1="430" x2="700" y2="430" stroke="var(--text)" stroke-width="1.6"/>
+      <line x1="684" y1="435" x2="696" y2="435" stroke="var(--text)"/>
+      <line x1="688" y1="440" x2="692" y2="440" stroke="var(--text)"/>
+      <text x="638" y="368" text-anchor="middle" font-size="9" class="svg-label muted">Rd (device role:</text>
+      <text x="638" y="410" text-anchor="middle" font-size="9" class="svg-label muted">requests VBUS)</text>
+
+      <path d="M590,190 L620,190 L620,110 L1090,110" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <text x="770" y="102" font-size="11" class="svg-label accent" font-weight="700">+5 V VBUS (≈150–300 mA from phone)</text>
+      <circle cx="830" cy="110" r="3" fill="var(--accent)"/>
+      <path d="M830,110 L830,158" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar9A)"/>
+      <text x="838" y="146" font-size="10" class="svg-label muted">5V / VIN</text>
+      <circle cx="940" cy="110" r="3" fill="var(--accent)"/>
+      <path d="M940,110 L940,390 L924,390" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar9A)"/>
+      <path d="M1090,110 L1090,158" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar9A)"/>
+      <text x="1082" y="146" text-anchor="end" font-size="10" class="svg-label muted">V+ (+5 V)</text>
+
+      <line x1="590" y1="235" x2="740" y2="235" stroke="var(--text)" marker-end="url(#ar9)"/>
+      <line x1="590" y1="260" x2="740" y2="260" stroke="var(--text)" marker-end="url(#ar9)"/>
+      <text x="663" y="226" text-anchor="middle" font-size="10" class="svg-label muted">USB data D+ / D−</text>
+
+      <rect x="740" y="160" width="180" height="130" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="830" y="196" text-anchor="middle" font-size="13" class="svg-label accent" font-weight="700">ESP32 dev board</text>
+      <text x="830" y="216" text-anchor="middle" font-size="10" class="svg-label muted">USB-serial bridge</text>
+      <text x="830" y="230" text-anchor="middle" font-size="10" class="svg-label muted">CP210x / CH340 / native CDC</text>
+      <text x="830" y="244" text-anchor="middle" font-size="10" class="svg-label muted">115200 baud</text>
+      <text x="830" y="272" text-anchor="middle" font-size="10" class="svg-label muted">DAC1 · ADC1 · GPIO</text>
+
+      <rect x="960" y="160" width="180" height="130" rx="5" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+      <text x="1050" y="196" text-anchor="middle" font-size="13" fill="var(--green)" font-weight="700">LM324N</text>
+      <text x="1050" y="216" text-anchor="middle" font-size="10" class="svg-label muted">analog front end</text>
+      <text x="1050" y="234" text-anchor="middle" font-size="10" class="svg-label muted">V+ = +5 V · V− = −5 V</text>
+      <text x="1050" y="252" text-anchor="middle" font-size="10" class="svg-label muted">control amp · RE buffer</text>
+      <text x="1050" y="266" text-anchor="middle" font-size="10" class="svg-label muted">TIA · ADC buffer</text>
+
+      <line x1="920" y1="275" x2="960" y2="275" stroke="var(--text)" marker-end="url(#ar9)"/>
+      <text x="942" y="302" text-anchor="middle" font-size="9" class="svg-label muted">DAC/ADC</text>
+
+      <rect x="740" y="350" width="184" height="90" rx="5" fill="none" stroke="var(--text)" stroke-width="1.4"/>
+      <text x="832" y="382" text-anchor="middle" font-size="12" class="svg-label" font-weight="700">CJMCU-2662</text>
+      <text x="832" y="400" text-anchor="middle" font-size="10" class="svg-label muted">LM2662 inverter</text>
+      <text x="832" y="416" text-anchor="middle" font-size="10" class="svg-label muted">+5 V → −5 V</text>
+
+      <path d="M924,425 L1000,425 L1000,290" fill="none" stroke="var(--text)" stroke-width="1.6" marker-end="url(#ar9)"/>
+      <text x="1008" y="330" font-size="10" class="svg-label muted">−5 V rail</text>
+
+      <rect x="1040" y="350" width="100" height="90" rx="5" fill="none" stroke="var(--text)" stroke-width="1.4"/>
+      <text x="1090" y="376" text-anchor="middle" font-size="10" class="svg-label muted">cell terminals</text>
+      <text x="1090" y="398" text-anchor="middle" font-size="12" class="svg-label" font-weight="700">WE · RE · CE</text>
+      <text x="1090" y="420" text-anchor="middle" font-size="9" class="svg-label muted">shielded leads</text>
+      <line x1="1090" y1="290" x2="1090" y2="350" stroke="var(--green)" stroke-width="1.6" marker-end="url(#ar9)"/>
+
+      <text x="470" y="463" font-size="10" class="svg-label muted">Rd = 5.1 kΩ pulldowns on CC1/CC2 make the phone enable VBUS. Most USB-C ESP32 dev</text>
+      <text x="470" y="478" font-size="10" class="svg-label muted">boards fit them already; needed only when wiring a bare Type-C receptacle. Micro-USB</text>
+      <text x="470" y="493" font-size="10" class="svg-label muted">boards: the OTG adapter handles role signalling. All grounds common (phone = ESP32 =</text>
+      <text x="470" y="508" font-size="10" class="svg-label muted">LM324 reference = CJMCU-2662).</text>
+    </svg>
+    <figcaption>Fig. 3 — Mobile operation over USB Type-C. The phone is the USB host: VBUS
+    powers the whole instrument (ESP32, LM324 V+, and the CJMCU-2662, which derives −5&nbsp;V),
+    while D+/D− carry the 115200-baud serial protocol to the companion app.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Cable:</b> any USB-C OTG cable or adapter. With a micro-USB dev board, use a
+    USB-C-to-micro-USB OTG cable — the adapter performs the host-role signalling.</li>
+    <li><b>CC pulldowns:</b> a bare panel-mount Type-C receptacle needs 5.1&nbsp;kΩ from CC1
+    and CC2 to GND (one resistor each, not shared) or the phone will not enable VBUS.
+    Dev boards with USB-C almost always include these already.</li>
+    <li><b>Power budget:</b> ≈150–300&nbsp;mA total (Table in §Power stage) — well inside
+    the ≥500&nbsp;mA a phone OTG port provides. Keep Wi-Fi/BT disabled in firmware (it
+    already is) to stay clear of OTG current limits.</li>
+    <li><b>App:</b> open <code>app/potentiostat_app.html</code> in Chrome for Android, tap
+    Connect, and pick the USB device. iPhones do not expose USB serial to web apps — iOS
+    would require the BLE route noted in the app documentation.</li>
+  </ul>
+</section>
+
 <section id="bom">
   <h2>Bill of materials</h2>
   <div class="table-wrap">
@@ -440,6 +583,9 @@
       <tr><td>S1</td><td>DPDT toggle switch</td><td class="wrap">Potentiostat/galvanostat mode select</td></tr>
       <tr><td>—</td><td>4× 100 nF + 1× 10 µF</td><td class="wrap">Decoupling on +5V and −5V at the LM324</td></tr>
       <tr><td>—</td><td>3-electrode cell leads (WE/RE/CE)</td><td class="wrap">Shielded twisted pair recommended, especially for EIS</td></tr>
+      <tr><td>J1</td><td>USB Type-C receptacle (optional)</td><td class="wrap">Panel-mount, for mobile use — only if not using the dev board's own USB connector; see §Mobile</td></tr>
+      <tr><td>—</td><td>2× 5.1 kΩ resistor (optional)</td><td class="wrap">CC1/CC2 pulldowns on J1 (one each); omit when using the dev board's USB connector</td></tr>
+      <tr><td>—</td><td>USB-C OTG cable</td><td class="wrap">Phone-to-instrument connection; phone supplies 5 V</td></tr>
     </tbody>
   </table>
   </div>
